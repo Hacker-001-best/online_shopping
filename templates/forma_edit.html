@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Title</title>
+    <style>
+        .admin-panel-edit-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px; /* Ограничиваем максимальную ширину формы */
+            box-sizing: border-box; /* Учитываем padding и border в общей ширине */
+        }
+
+         h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        /* ... Существующие стили ... */
+
+        .form-group.checkbox-group {
+            display: flex; /* Используем flexbox для выравнивания чекбокса и метки */
+            align-items: center; /* Выравниваем по центру по вертикали */
+            margin-bottom: 20px;
+        }
+
+        .form-group.checkbox-group input[type="checkbox"] {
+            width: auto; /* Сбрасываем 100% ширину */
+            margin-right: 10px; /* Отступ между чекбоксом и текстом */
+            transform: scale(1.2); /* Немного увеличиваем размер чекбокса для лучшей видимости */
+            cursor: pointer;
+        }
+
+        .form-group.checkbox-group label {
+            margin-bottom: 0; /* Убираем нижний отступ у метки, так как flexbox сам управляет */
+            font-weight: normal; /* Можно сделать текст чекбокса менее жирным, если нужно */
+            color: #333;
+            cursor: pointer; /* Делаем текст метки кликабельным */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box; /* Важно для корректной ширины */
+            font-size: 16px;
+        }
+
+        input[type="file"] {
+            padding: 5px 0; /* Меньший padding для input file */
+        }
+
+        textarea {
+            resize: vertical; /* Позволяет пользователю изменять высоту текстового поля */
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            text-align: center;
+            background-color: #f9f9f9;
+            height: 150px; /* Фиксированная высота для предварительного просмотра */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Обрезает изображение, если оно слишком большое */
+            position: relative; /* Для позиционирования текста */
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            display: none; /* Скрыто по умолчанию */
+            border-radius: 4px;
+        }
+
+        .image-preview .preview-text {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Скрываем текст превью, когда изображение показано */
+        .image-preview img.has-image + .preview-text {
+            display: none;
+        }
+
+
+        .submit-button {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        .submit-button:hover {
+            background-color: #218838;
+        }
+
+        .response-message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            display: none; /* Скрыто по умолчанию */
+        }
+
+        .response-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .response-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+
+
+
+<div class="admin-panel-edit-container">
+    <h1>Добавить новый товар</h1>
+
+    <form id="productForm" class="product-form" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="productName">Название товара:</label>
+            <input type="text" id="productName" name="name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="productDescription">Описание:</label>
+            <textarea id="productDescription" name="description" rows="5" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="productPrice">Цена:</label>
+            <input type="number" id="productPrice" name="price" step="0.01" min="0" required>
+        </div>
+
+        <div class="form-group">
+            <label for="productImage">Изображение товара:</label>
+            <input type="file" id="productImage" name="photo" accept="image/*" required>
+            <div class="image-preview" id="imagePreview">
+                <img src="#" alt="Предварительный просмотр изображения" class="preview-img">
+                <span class="preview-text">Предварительный просмотр</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="productCategory">Категория:</label>
+            <select id="productCategory" name="categorys" required>
+                <option value="">Выберите категорию</option>
+            </select>
+        </div>
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="productAvailable" name="recomendation" checked>
+            <label for="productAvailable">recomendasiya</label>
+        </div>
+
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="productActive" name="skidka" >
+            <label for="productActive">skidka</label>
+        </div>
+        <button type="submit" class="submit-button">Добавить товар</button>
+    </form>
+
+    <div id="responseMessage" class="response-message"></div>
+</div>
+
+
+
+<script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        const productForm = document.getElementById('productForm');
+        const productImageInput = document.getElementById('productImage');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = imagePreview.querySelector('.preview-img');
+        const productCategorySelect = document.getElementById('productCategory');
+        const responseMessageDiv = document.getElementById('responseMessage');
+
+        // --- Функция для показа/скрытия сообщений ---
+        function showMessage(message, type) {
+            responseMessageDiv.textContent = message;
+            responseMessageDiv.className = 'response-message ' + type; // success или error
+            responseMessageDiv.style.display = 'block';
+            setTimeout(() => {
+                responseMessageDiv.style.display = 'none';
+            }, 5000); // Сообщение исчезнет через 5 секунд
+        }
+
+        // --- Предварительный просмотр изображения ---
+        productImageInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.setAttribute('src', e.target.result);
+                    previewImg.style.display = 'block'; // Показываем изображение
+                    previewImg.classList.add('has-image'); // Добавляем класс для скрытия текста
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewImg.setAttribute('src', '#');
+                previewImg.style.display = 'none'; // Скрываем изображение
+                previewImg.classList.remove('has-image'); // Удаляем класс
+            }
+        });
+
+        // --- Загрузка категорий (пример: с вашего Django API) ---
+        async function loadCategories() {
+            try {
+                const response = await fetch('/categories_all/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                // Предполагаем, что data.categories - это массив объектов {id: ..., name: ...}
+                if (data.categories && Array.isArray(data.categories)) {
+                    data.categories.forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = category.id; // ID категории
+                        option.textContent = category.category; // Имя категории
+                        productCategorySelect.appendChild(option);
+                    });
+                } else {
+                    console.warn('Ожидался массив категорий в data.categories, но получен другой формат.', data);
+                    showMessage('Не удалось загрузить категории: неверный формат данных', 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка при загрузке категорий:', error);
+                showMessage('Не удалось загрузить категории. Пожалуйста, попробуйте позже.', 'error');
+            }
+        }
+
+        // Вызываем загрузку категорий при загрузке страницы
+        loadCategories();
+
+        // --- Отправка формы ---
+        productForm.addEventListener('submit', async function(event) {
+            event.preventDefault(); // Предотвращаем стандартную отправку формы
+
+            const formData = new FormData(this); // Собираем все данные формы, включая файл
+
+            try {
+
+                const response = await fetch('/add_product/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                });
+
+                const result = await response.json();
+
+                if (response.ok) { // Если HTTP-статус 2xx
+                    showMessage('Товар успешно добавлен!', 'success');
+                    productForm.reset(); // Очищаем форму
+                    previewImg.setAttribute('src', '#');
+                    previewImg.style.display = 'none';
+                    previewImg.classList.remove('has-image');
+                } else {
+                    // Если сервер вернул ошибку (например, 400 Bad Request)
+                    const errorMessage = result.error || 'Произошла ошибка при добавлении товара.';
+                    showMessage(`Ошибка: ${errorMessage}`, 'error');
+                    console.error('Ошибка сервера:', result);
+                }
+            } catch (error) {
+                console.error('Ошибка сети или запроса:', error);
+                showMessage('Ошибка сети. Проверьте ваше подключение или попробуйте позже.', 'error');
+            }
+
+        });
+
+    });
+</script>
+</body>
+</html>
+
+
+
+
+/     // Раздел "Заказы"
+//     const orderListContainer = document.getElementById('order-list');
+//     const orderDetailsModalId = 'order-details-modal';
+//     const orderDetailsIdDisplay = document.getElementById('order-details-id');
+//     const orderDetailsContainer = document.getElementById('order-details');
+//     const updateOrderStatusSelect = document.getElementById('update-order-status');
+//     const saveOrderStatusButton = document.getElementById('save-order-status');
+//     const filterOrderStatusSelect = document.getElementById('filter-order-status');
+//     const searchOrderInput = document.getElementById('search-order');
+//
+//     if (orderListContainer) {
+//         function createOrderItem(order) {
+//             const orderItem = document.createElement('div');
+//             orderItem.classList.add('order-item');
+//             orderItem.dataset.orderId = order.id;
+//             orderItem.innerHTML = `
+//                 <h3>Заказ #${order.id}</h3>
+//                 <p>Дата: <span class="math-inline">\{order\.date\}</p\>
+// <p\>Статус\: <span class\="order\-status\-</span>{order.status}"><span class="math-inline">\{order\.status\}</span\></p\>
+// <button class\="view\-details\-btn" data\-order\-id\="</span>{order.id}">Просмотреть детали</button>
+//             `;
+//             return orderItem;
+//         }
+//
+//         const mockOrders = [
+//             { id: 101, date: '2025-04-12', status: 'pending', customer: 'Иван Иванов', items: [{ name: 'Футболка', quantity: 2, price: 25.99 }] },
+//             { id: 102, date: '2025-04-11', status: 'processing', customer: 'Мария Петрова', items: [{ name: 'Джинсы', quantity: 1, price: 49.99 }, { name: 'Ремень', quantity: 1, price: 15.50 }] },
+//             { id: 103, date: '2025-04-10', status: 'shipped', customer: 'Петр Сидоров', items: [{ name: 'Кроссовки', quantity: 1, price: 79.99 }] },
+//             { id: 104, date: '2025-04-09', status: 'delivered', customer: 'Анна Кузнецова', items: [{ name: 'Носки', quantity: 3, price: 5.00 }] },
+//             { id: 105, date: '2025-04-08', status: 'cancelled', customer: 'Сергей Васильев', items: [{ name: 'Шляпа', quantity: 1, price: 30.00 }] },
+//         ];
+//
+//         mockOrders.forEach(order => {
+//             orderListContainer.appendChild(createOrderItem(order));
+//         });
+//
+//         orderListContainer.addEventListener('click', function(event) {
+//             const target = event.target;
+//             if (target.classList.contains('view-details-btn')) {
+//                 const orderId = target.getAttribute('data-order-id');
+//                 const selectedOrder = mockOrders.find(order => order.id == orderId);
+//                 if (selectedOrder) {
+//                     orderDetailsIdDisplay.textContent = selectedOrder.id;
+//                     orderDetailsContainer.innerHTML = `
+//                         <p>Клиент: ${selectedOrder.customer}</p>
+//                         <h4>Товары:</h4>
+//                         <ul>
+//                             ${selectedOrder.items.map(item => `<li>${item.name} x ${item.quantity} - $${(item.price * item.quantity).toFixed(2)}</li>`).join('')}
+//                         </ul>
+//                         <p>Дата заказа: ${selectedOrder.date}</p>
+//                         <p>Статус: <span class="order-status-${selectedOrder.status}">${selectedOrder.status}</span></p>
+//                     `;
+//                     updateOrderStatusSelect.value = selectedOrder.status;
+//                     showModal(orderDetailsModalId);
+//                 }
+//             }
+//         });
+//
+//         if (saveOrderStatusButton && updateOrderStatusSelect) {
+//             saveOrderStatusButton.addEventListener('click', function() {
+//                 const orderId = orderDetailsIdDisplay.textContent;
+//                 const newStatus = updateOrderStatusSelect.value;
+//                 const orderItem = orderListContainer.querySelector(`[data-order-id="${orderId}"]`);
+//                 if (orderItem) {
+//                     const statusSpan = orderItem.querySelector('[class^="order-status-"]');
+//                     statusSpan.className = `order-status-${newStatus}`;
+//                     statusSpan.textContent = newStatus;
+//                     console.log(`Статус заказа #${orderId} изменен на: ${newStatus}`);
+//                     hideModal(orderDetailsModalId);
+//                 }
+//             });
+//         }
+//
+//         if (filterOrderStatusSelect) {
+//             filterOrderStatusSelect.addEventListener('change', function() {
+//                 const selectedStatus = this.value;
+//                 orderListContainer.querySelectorAll('.order-item').forEach(item => {
+//                     const status = item.querySelector('[class^="order-status-"]').textContent;
+//                     if (selectedStatus === '' || status === selectedStatus) {
+//                         item.style.display = 'block';
+//                     } else {
+//                         item.style.display = 'none';
+//                     }
+//                 });
+//             });
+//         }
+//
+//         if (searchOrderInput) {
+//             searchOrderInput.addEventListener('input', function() {
+//                 const searchTerm = this.value.toLowerCase();
+//                 orderListContainer.querySelectorAll('.order-item').forEach(item => {
+//                     const orderId = item.dataset.orderId.toString().toLowerCase();
+//                     if (orderId.includes(searchTerm)) {
+//                         item.style.display = 'block';
+//                     } else {
+//                         item.style.display = 'none';
+//                     }
+//                 });
+//             });
+//         }
+//     }
+//
+//     // Раздел "Клиенты"
+//     const customerListContainer = document.getElementById('customer-list');
+//     const customerDetailsModalId = 'customer-details-modal';
+//     const customerDetailsIdDisplay = document.getElementById('customer-details-id');
+//     const customerDetailsContainer = document.getElementById('customer-details');
+//     const searchCustomerInput = document.getElementById('search-customer');
+//
+//     if (customerListContainer) {
+//         function createCustomerItem(customer) {
+//             const customerItem = document.createElement('div');
+//             customerItem.classList.add('customer-item');
+//             customerItem.dataset.customerId = customer.id;
+//             customerItem.innerHTML = `
+//                 <h3>${customer.firstName} ${customer.lastName}</h3>
+//                 <p>Email: ${customer.email}</p>
+//                 <button class="view-details-btn" data-customer-id="${customer.id}">Просмотреть детали</button>
+//             `;
+//             return customerItem;
+//         }
+//
+//         const mockCustomers = [
+//             { id: 1, firstName: 'Иван', lastName: 'Иванов', email: 'ivan.ivanov@example.com', phone: '+79001234567', address: 'ул. Примерная, д. 1' },
+//             { id: 2, firstName: 'Мария', lastName: 'Петрова', email: 'maria.petrova@example.com', phone: '+79112345678', address: 'пр. Главный, д. 10' },
+//             { id: 3, firstName: 'Петр', lastName: 'Сидоров', email: 'petr.sidorov@example.com', phone: '+79223456789', address: 'пер. Тихий, д. 5' },
+//         ];
+//
+//         mockCustomers.forEach(customer => {
+//             customerListContainer.appendChild(createCustomerItem(customer));
+//         });
+//
+//         customerListContainer.addEventListener('click', function(event) {
+//             const target = event.target;
+//             if (target.classList.contains('view-details-btn')) {
+//                 const customerId = target.getAttribute('data-customer-id');
+//                 const selectedCustomer = mockCustomers.find(customer => customer.id == customerId);
+//                 if (selectedCustomer) {
+//                     customerDetailsIdDisplay.textContent = selectedCustomer.id;
+//                     customerDetailsContainer.innerHTML = `
+//                         <p>Имя: ${selectedCustomer.firstName} ${selectedCustomer.lastName}</p>
+//                         <p>Email: ${selectedCustomer.email}</p>
+//                         <p>Телефон: ${selectedCustomer.phone}</p>
+//                         <p>Адрес: ${selectedCustomer.address}</p>
+//                     `;
+//                     showModal(customerDetailsModalId);
+//                 }
+//             }
+//         });
+//
+//         if (searchCustomerInput) {
+//             searchCustomerInput.addEventListener('input', function() {
+//                 const searchTerm = this.value.toLowerCase();
+//                 customerListContainer.querySelectorAll('.customer-item').forEach(item => {
+//                     const fullName = `${item.querySelector('h3').textContent}`.toLowerCase();
+//                     const email = `${item.querySelector('p').textContent}`.toLowerCase();
+//                     if (fullName.includes(searchTerm) || email.includes(searchTerm)) {
+//                         item.style.display = 'block';
+//                     } else {
+//                         item.style.display = 'none';
+//                     }
+//                 });
+//             });
+//         }
+//     }
+//
+//     // Закрытие модальных окон
+//     document.querySelectorAll('.close-button').forEach(btn => {
+//         btn.addEventListener('click', function() {
+//             const modalId = this.getAttribute('data-modal');
+//             hideModal(modalId);
+//         });
+//     });
+//
+//     window.addEventListener('click', function(event) {
+//         modals.forEach(modal => {
+//             if (event.target == modal) {
+//                 modal.style.display = 'none';
+//             }
+//         });
+//     });
+//
+//     // Обновление данных дашборда
+//     function updateDashboardData() {
+//         document.getElementById('total-products').textContent = mockProducts.length;
+//         document.getElementById('new-orders').textContent = mockOrders.filter(order => order.status === 'pending').length;
+//         document.getElementById('total-customers').textContent = mockCustomers.length;
+//     }
+//
+//     updateDashboardData();
+//
+//     // Переключение на раздел "Клиенты" по умолчанию
+//     const defaultSection = document.querySelector('.menu li[data-section="customers"]');
+//     if (defaultSection) {
+//         defaultSection.click();
+//     }

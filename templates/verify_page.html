@@ -1,0 +1,275 @@
+{#{% load static %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8" />#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0" />#}
+{#    <link rel="stylesheet" href="{% static 'css/verify.css' %}" />#}
+{#    <title>Verify Account</title>#}
+{#    <style>#}
+{#        /* Стиль для самой кнопки */#}
+{#        .btn {#}
+{#            position: relative;#}
+{#            display: inline-block;#}
+{#            width: 100%;#}
+{#            height: 50px;#}
+{#            background: linear-gradient(135deg, #4CAF50, #81C784);#}
+{#            border-radius: 25px;#}
+{#            border: none;#}
+{#            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);#}
+{#            cursor: pointer;#}
+{#            overflow: hidden;#}
+{#            transition: all 0.3s ease;#}
+{#            margin-top: 25px;#}
+{#        }#}
+{#        .btn:hover {#}
+{#            background: linear-gradient(135deg, #388E3C, #66BB6A);#}
+{#            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);#}
+{#            transform: translateY(-4px);#}
+{#        }#}
+{#        .btn::before {#}
+{#            content: '';#}
+{#            position: absolute;#}
+{#            top: 50%;#}
+{#            left: 50%;#}
+{#            width: 120%;#}
+{#            height: 120%;#}
+{#            background-color: #ffffff;#}
+{#            opacity: 0.15;#}
+{#            border-radius: 50%;#}
+{#            transform: translate(-50%, -50%);#}
+{#            animation: ripple 0.6s ease-out;#}
+{#        }#}
+{#        .btn button {#}
+{#            background: none;#}
+{#            color: white;#}
+{#            font-size: 18px;#}
+{#            font-weight: 600;#}
+{#            border: none;#}
+{#            width: 100%;#}
+{#            height: 100%;#}
+{#            text-align: center;#}
+{#            cursor: pointer;#}
+{#            outline: none;#}
+{#            position: relative;#}
+{#            z-index: 1;#}
+{#            padding: 0;#}
+{#        }#}
+{#        /* Анимация волны */#}
+{#        @keyframes ripple {#}
+{#            to {#}
+{#                width: 300%;#}
+{#                height: 300%;#}
+{#                opacity: 0;#}
+{#            }#}
+{#        }#}
+{#        .messages {#}
+{#      margin-bottom: 27px;#}
+{#      padding: 10px 10px;#}
+{#      border-radius: 5px;#}
+{#      font-size: 25px;#}
+{#      font-weight: bold;#}
+{#      color: #e00909;#}
+{##}
+{#    }#}
+{##}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{#<form action="{% url 'verify_page'%}" method="post">#}
+{#    <div class="container">#}
+{#        {% if messages %}#}
+{#            <div class="messages">#}
+{#                {% for message in messages %}#}
+{#                    <div class="message {{ message.tags }}">#}
+{#                        {{ message }}#}
+{#                    </div>#}
+{#                {% endfor %}#}
+{#            </div>#}
+{#        {% endif %}#}
+{#        <h2>Verify Your Account</h2>#}
+{#        <p>We emailed you th code to your email {{ email }}<br/> Enter the code below to confirm your email address.</p>#}
+{#        <div class="code-container">#}
+{#            {% csrf_token %}#}
+{#            S<input type="number" class="code" name="digit1" placeholder="0" min="0" max="9" required>#}
+{#            <input type="number" class="code" name="digit2"  placeholder="0" min="0" max="9" required>#}
+{#            <input type="number" class="code" name="digit3" placeholder="0" min="0" max="9" required>#}
+{#            <input type="number" class="code" name="digit4" placeholder="0" min="0" max="9" required>#}
+{#            <input type="number" class="code" name="digit5" placeholder="0" min="0" max="9" required>#}
+{#            <input type="number" class="code" name="digit6" placeholder="0" min="0" max="9" required>#}
+{#        </div>#}
+{#        <small class="info">#}
+{#            This is design only. We didn't actuallys we don't have your email, right? {{ verification_code }}#}
+{#        </small>#}
+{#            <div class="btn" >#}
+{#                <button  type="submit" >Submit Code</button>#}
+{#            </div>#}
+{#    </div>#}
+{#</form>#}
+{#<script src="{% static 'js/verify.js' %}"></script>#}
+{#</body>#}
+{#</html>#}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="{% static 'css/verify.css' %}" />
+    <title>Verify Account</title>
+    <style>
+        /* Стиль для самой кнопки */
+        .btn {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            border-radius: 25px;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+        }
+        .btn:hover {
+            background: linear-gradient(135deg, #388E3C, #66BB6A);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transform: translateY(-4px);
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120%;
+            height: 120%;
+            background-color: #ffffff;
+            opacity: 0.15;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: ripple 0.6s ease-out;
+        }
+        .btn button {
+            background: none;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            cursor: pointer;
+            outline: none;
+            position: relative;
+            z-index: 1;
+            padding: 0;
+        }
+        .btn.disabled {
+            background: linear-gradient(135deg, #aaa, #ccc);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .btn.disabled:hover {
+            transform: none;
+        }
+        /* Анимация волны */
+        @keyframes ripple {
+            to {
+                width: 300%;
+                height: 300%;
+                opacity: 0;
+            }
+        }
+        .messages {
+            margin-bottom: 27px;
+            padding: 10px 10px;
+            border-radius: 5px;
+            font-size: 25px;
+            font-weight: bold;
+            color: #e00909;
+        }
+        .timer-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+        #resend-btn {
+            background: none;
+            border: none;
+            color: #4CAF50;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+        }
+        #resend-btn.disabled {
+            color: #aaa;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+<form action="{% url 'verify_page'%}" method="post">
+    <div class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <h2>Verify Your Account</h2>
+        <p>We emailed you the six digit code to your email {{ email }}<br/> Enter the code below to confirm your email address.</p>
+        <div class="code-container">
+            {% csrf_token %}
+            <input type="hidden" name="verification_code" value="{{ verification_code }}">
+            <input type="number" class="code" name="digit1" placeholder="0" min="0" max="9" required>
+            <input type="number" class="code" name="digit2"  placeholder="0" min="0" max="9" required>
+            <input type="number" class="code" name="digit3" placeholder="0" min="0" max="9" required>
+            <input type="number" class="code" name="digit4" placeholder="0" min="0" max="9" required>
+            <input type="number" class="code" name="digit5" placeholder="0" min="0" max="9" required>
+            <input type="number" class="code" name="digit6" placeholder="0" min="0" max="9" required>
+        </div>
+        <small class="info">
+            This is design only. We didn't actually send you an email as we don't have your email, right? {{ verification_code }}
+        </small>
+        <div class="btn">
+            <button type="submit">Submit Code</button>
+        </div>
+
+        <div class="timer-container">
+            <p id="timer-text">Отправить код заново через <span id="countdown">30</span> секунд</p>
+            <button type="button" id="resend-btn" class="disabled" disabled>Отправить код заново</button>
+        </div>
+    </div>
+</form>
+<script src="{% static 'js/verify.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const resendBtn = document.getElementById('resend-btn');
+        const countdownSpan = document.getElementById('countdown');
+        const timerText = document.getElementById('timer-text');
+        let countdown = 30;
+
+        const timerInterval = setInterval(function() {
+            countdown--;
+            countdownSpan.textContent = countdown;
+
+            if (countdown <= 0) {
+                clearInterval(timerInterval);
+                resendBtn.disabled = false;
+                resendBtn.classList.remove('disabled');
+                timerText.textContent = ''; // Убираем текст таймера
+            }
+        }, 1000);
+
+        resendBtn.addEventListener('click', function() {
+            window.location.replace(window.location.href);
+        });
+    });
+</script>
+</body>
+</html>

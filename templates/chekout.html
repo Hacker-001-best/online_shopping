@@ -1,0 +1,188 @@
+{#{% load static %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en" dir="ltr">#}
+{#<head>#}
+{#    <meta charset="utf-8">#}
+{#    <title>Signup Form</title>#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">#}
+{#    <link rel="stylesheet" href="{% static 'css/checkout.css' %}">#}
+{#</head>#}
+{#<body>#}
+{#<a href="javascript:history.back()" class="back-button">#}
+{#    <i class="fas fa-arrow-left"></i> Yza#}
+{#</a>#}
+{##}
+{#<a href="/" class="home-button">#}
+{#    <i class="fas fa-home"></i> Esasy#}
+{#</a>#}
+{#<div class="wrapper">#}
+{#    <div class="title-text">#}
+{#        <div class="title signup">Tassyklamak üçin gerekli maglumatlar</div>#}
+{#    </div>#}
+{#    <div class="form-container">#}
+{#        <div class="form-inner">#}
+{#            <form action="{% url 'chekout_view' %}" class="signup" method="post">#}
+{#                {% csrf_token %}#}
+{#                <div class="field">#}
+{#                    <input type="text" name="name" placeholder="Adyňyz" required>#}
+{#                </div>#}
+{#                <div class="field">#}
+{#                    <input type="text" name="surname" placeholder="Familiýaňyz" required>#}
+{#                </div>#}
+{#                <div class="field">#}
+{#                    <input type="text" name="adress" placeholder="Öý salgyňyz" required>#}
+{#                </div>#}
+{#                <div class="field">#}
+{#                    <input type="tel" name="number" value="+993" required>#}
+{#                </div>#}
+{#                <div class="field btn">#}
+{#                    <div class="btn-layer"></div>#}
+{#                    <input type="submit" value="Tassykalamak" >#}
+{#                </div>#}
+{#            </form>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{#</body>#}
+{#</html>#}
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <title>Signup Form</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=23f33af5-4195-468a-9b03-f89e5d7c4d06&lang=ru_RU" type="text/javascript"></script>
+    <style>
+        /* Стиль для контейнера карты, чтобы она отображалась правильно */
+        #map {
+            width: 100%;
+            height: 400px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<a href="javascript:history.back()" class="back-button">
+    <i class="fas fa-arrow-left"></i> Yza
+</a>
+
+<a href="/" class="home-button">
+    <i class="fas fa-home"></i> Esasy
+</a>
+<div class="wrapper">
+    <div class="title-text">
+        <div class="title signup">Tassyklamak üçin gerekli maglumatlar</div>
+    </div>
+    <div class="form-container">
+        <div class="form-inner">
+            <form action="{% url 'chekout_view' %}" class="signup" method="post">
+                {% csrf_token %}
+                <div class="field">
+                    <input type="text" name="name" placeholder="Adyňyz" required>
+                </div>
+                <div class="field">
+                    <input type="text" name="surname" placeholder="Familiýaňyz" required>
+                </div>
+
+                <div id="map"></div>
+
+                <input type="hidden" name="latitude" id="latitude">
+                <input type="hidden" name="longitude" id="longitude">
+
+                <div class="field">
+                    <input type="tel" name="number" value="+993" required>
+                </div>
+                <div class="field btn">
+                    <div class="btn-layer"></div>
+                    <input type="submit" value="Tassykalamak" >
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Координаты по умолчанию (Ашхабад)
+    const defaultCoords = [37.9546, 58.3848];
+    let myPlacemark;
+    let myMap;
+
+    // Загрузка карты
+    ymaps.ready(init);
+
+    function init() {
+        // Инициализируем карту с координатами по умолчанию
+        myMap = new ymaps.Map("map", {
+            // Настройка центра и масштаба
+            center: defaultCoords,
+            zoom: 14,
+
+            // Тип карты: спутник
+            type: 'yandex#satellite',
+
+            // Элементы управления
+            controls: ['zoomControl', 'searchControl', 'geolocationControl']
+        });
+
+        // Создаем метку и добавляем её на карту
+        myPlacemark = new ymaps.Placemark(myMap.getCenter(), {
+            hintContent: 'Ваш адрес',
+            balloonContent: 'Перетащите меня для выбора адреса'
+        }, {
+            preset: 'islands#greenDotIcon',
+            draggable: true
+        });
+
+        myMap.geoObjects.add(myPlacemark);
+
+        // Пытаемся получить местоположение пользователя
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                // Функция в случае успеха
+                function(position) {
+                    const userCoords = [position.coords.latitude, position.coords.longitude];
+                    myMap.setCenter(userCoords, 16); // Центрируем карту на пользователе
+                    myPlacemark.geometry.setCoordinates(userCoords); // Перемещаем метку
+                    updateCoords(userCoords); // Сохраняем координаты
+                },
+                // Функция в случае ошибки (пользователь отказал или местоположение недоступно)
+                function() {
+                    alert('Не удалось определить ваше местоположение. Пожалуйста, укажите его вручную.');
+                    updateCoords(defaultCoords); // Используем координаты по умолчанию
+                }
+            );
+        } else {
+            // Браузер не поддерживает Geolocation
+            alert('Ваш браузер не поддерживает определение местоположения. Пожалуйста, укажите его вручную.');
+            updateCoords(defaultCoords); // Используем координаты по умолчанию
+        }
+
+        // Обработка событий перетаскивания и клика по карте
+        myMap.events.add('click', function (e) {
+            const coords = e.get('coords');
+            myPlacemark.geometry.setCoordinates(coords);
+            updateCoords(coords);
+        });
+
+        myPlacemark.events.add('dragend', function() {
+            updateCoords(myPlacemark.geometry.getCoordinates());
+        });
+
+        // Функция для обновления координат в скрытых полях
+        function updateCoords(coords) {
+            document.getElementById('latitude').value = coords[0];
+            document.getElementById('longitude').value = coords[1];
+        }
+    }
+</script>
+
+</body>
+</html>

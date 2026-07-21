@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ Панель Интернет-Магазина</title>
+    <link rel="stylesheet" href="{% static 'css/adminpanel.css' %}">
+    <script src="{% static 'js/adminpanel.js' %}"></script>
+
+</head>
+<body>
+<div class="sidebar">
+    <div class="logo">Admin Panel</div>
+    <ul class="menu">
+        <li class="active" data-section="dashboard">Главная</li>
+        <li data-section="products">Товары</li>
+        <li data-section="orders">Заказы</li>
+        <li data-section="categorys">Клиенты</li>
+        <li data-section="concurs">Клиенты</li>
+        <li data-section="settings">Настройки</li>
+    </ul>
+</div>
+<div class="content">
+    <header>
+        <h1>Главная</h1>
+        <div class="user-info">Добро пожаловать, Администратор</div>
+    </header>
+    <main>
+
+        <section id="dashboard-section" class="active-section">
+            <h2>Обзор</h2>
+            <div class="dashboard-widgets">
+                <div class="widget">
+                    <h3>Всего товаров</h3>
+                    <p class="count" id="total-products">0</p>
+                </div>
+                <div class="widget">
+                    <h3>Новые заказы</h3>
+                    <p class="count" id="new-orders">0</p>
+                </div>
+                <div class="widget">
+                    <h3>Всего клиентов</h3>
+                    <p class="count" id="total-customers">0</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="products-section">
+            <h2>Товары</h2>
+            <div class="products-actions">
+                <a href="{% url 'form_inputs' %}"> <button  class="add-new-btn" >Добавить новый товар</button></a>
+                <input type="text" id="search-product" placeholder="Поиск товаров...">
+            </div>
+            <div id="product-list">
+            </div>
+        </section>
+
+        <section id="orders-section">
+            <h2>Управление заказами</h2>
+            <div class="orders-header">
+                <div class="orders-filters">
+                    <div class="search-box">
+                        <input type="text" id="search-order" placeholder="Поиск по ID, клиенту...">
+                        <i class="search-icon">🔍</i>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-order-status">Статус:</label>
+                        <select id="filter-order-status" class="status-filter">
+                            <option value="all">Все заказы</option>
+                            <option value="new">Новые</option>
+                            <option value="processing">В обработке</option>
+                            <option value="shipped">Отправленные</option>
+                            <option value="delivered">Доставленные</option>
+                            <option value="cancelled">Отмененные</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-date">Период:</label>
+                        <select id="filter-date" class="date-filter">
+                            <option value="all">За все время</option>
+                            <option value="today">Сегодня</option>
+                            <option value="week">Эта неделя</option>
+                            <option value="month">Этот месяц</option>
+                            <option value="custom">Выбрать даты</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="orders-actions">
+                    <button class="export-btn" id="export-orders">Экспорт</button>
+                    <button class="refresh-btn" id="refresh-orders">Обновить</button>
+                </div>
+            </div>
+
+            <div class="orders-summary">
+                <div class="summary-card">
+                    <span class="summary-value" id="all-orders">0</span>
+                    <span class="summary-label">Всего заказов</span>
+                </div>
+                <div class="summary-card new-orders">
+                    <span class="summary-value" id="processing-orders">0</span>
+                    <span class="summary-label">В обработке</span>
+                </div>
+                <div class="summary-card revenue">
+                    <span class="summary-value" id="finish-orders">0</span>
+                    <span class="summary-label">Завершённые</span>
+                </div>
+                <div class="summary-card revenue2">
+                    <span class="summary-value" id="cancel-orders">0</span>
+                    <span class="summary-label">Отменённые</span>
+                </div>
+            </div>
+
+            <div class="order-list-container">
+                <table class="order-list">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Дата</th>
+                        <th>Клиент</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="order-list-body">
+                    <!-- Заказы будут загружаться здесь -->
+                    </tbody>
+                </table>
+                <div class="pagination">
+                    <button class="pagination-btn" id="prev-page">← Назад</button>
+                    <span class="page-info" id="page-info">Страница 1 из 1</span>
+                    <button class="pagination-btn" id="next-page">Вперед →</button>
+                </div>
+            </div>
+
+            <!-- Модальное окно деталей заказа -->
+            <div id="order-details-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Заказ #<span id="order-details-id"></span></h3>
+                        <span class="close-button" data-modal="order-details-modal">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="order-info">
+                            <div class="info-block">
+                                <h4>Информация о заказе</h4>
+                                <p><strong>Дата:</strong> <span id="order-date"></span></p>
+                                <p><strong>Статус:</strong> <span id="order-status" class="status-badge"></span></p>
+                                <p><strong>Сумма:</strong> <span id="order-total"></span></p>
+                                <p><strong>Способ оплаты:</strong> <span id="order-payment"></span></p>
+                                <p><strong>Доставка:</strong> <span id="order-shipping"></span></p>
+                            </div>
+                            <div class="info-block">
+                                <h4>Информация о клиенте</h4>
+                                <p><strong>Имя:</strong> <span id="customer-name"></span></p>
+                                <p><strong>Телефон:</strong> <span id="customer-phone"></span></p>
+                                <p><strong>Email:</strong> <span id="customer-email"></span></p>
+                                <p><strong>Адрес:</strong> <span id="customer-address"></span></p>
+                            </div>
+                        </div>
+
+                        <div class="order-items">
+                            <h4>Товары</h4>
+                            <table class="items-table">
+                                <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Цена</th>
+                                    <th>Количество</th>
+                                    <th>Итого</th>
+                                </tr>
+                                </thead>
+                                <tbody id="order-items-list">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="order-notes">
+                            <h4>Примечания к заказу</h4>
+                            <textarea id="order-notes" placeholder="Добавьте примечание..."></textarea>
+                            <button id="save-note">Сохранить примечание</button>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="status-controls">
+                            <label for="update-order-status">Изменить статус:</label>
+                            <select id="update-order-status" class="status-select">
+                                <option value="new">Новый</option>
+                                <option value="processing">В обработке</option>
+                                <option value="shipped">Отправлен</option>
+                                <option value="delivered">Доставлен</option>
+                                <option value="cancelled">Отменен</option>
+                            </select>
+                            <button id="save-order-status" class="save-status-btn">Обновить статус</button>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="print-btn" id="print-order">Печать</button>
+                            <button class="invoice-btn" id="generate-invoice">Счет</button>
+                            <button class="cancel-btn" id="cancel-order">Отменить заказ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="categorys-section">
+            <h2>Категорий</h2>
+            <div class="customers-actions">
+                <input type="text" id="search-customer" placeholder="Поиск категорий...">
+            </div>
+        </section>
+        
+        <section id="cuncurs-section">
+            <h2>Конкурсы</h2>
+            <div class="customers-actions">
+                <input type="text" id="search-customer" placeholder="Поиск конкурсов...">
+            </div>
+        </section>
+
+        <section id="settings-section">
+            <h2>Настройки</h2>
+            <p>Здесь будут настройки магазина.</p>
+        </section>
+
+        <div class="overlay hidden"></div>
+
+        <div class="admin-panel-edit-container"></div>
+
+        <div id="notification-container"></div>
+
+        <div class="confirm-modal"></div>
+
+    </main>
+</div>
+
+
+</body>
+</html>
+
+
+

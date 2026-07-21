@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Online Shopping</title>
+    <link rel="stylesheet" href=" {% static 'css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+
+</head>
+<body>
+<header class="header">
+    <a href="#" class="logo"><i class="fa-solid fa-shop"></i>Online Shopping</a>
+
+    <nav class="navbar">
+        <a href="#home">Esasy menyu</a>
+        <a href="#add">Mahabatlar</a>
+        <a href="#concurs">Konkurslar</a>
+        <a href="#recomend">Hödürler</a>
+        <a href="#ceil">Arzanlaşyk</a>
+        <div class="dropdown">
+            <a href="#categories" class="dropbtn">Bölümler <span class="arrow">></span></a>
+            <div class="dropdown-content">
+                {% for item in category %}
+                    <a href="{% url 'category' item.id %}">{{ item.category }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        <a href="#about-us">Biz barada</a>
+    </nav>
+
+    <div class="icons">
+        <div class="fas fa-search" id="search-btn"></div>
+        <div class="fas fa-shopping-cart" id="cart-btn"></div>
+    </div>
+
+    <form action="{% url 'search' %}" class="search-form">
+        <input type="search"  name="search_text" placeholder="Gözleg">
+        <button type="submit"  class="fas fa-search"></button>
+    </form>
+
+
+    <div class="shopping-cart">
+        <div class="cart-header">
+            <h2>Siziň Sebediňiz</h2>
+        </div>
+        <div class="cart-items-container">
+            {% for item in cart_items %}
+                <div class="box" id="cart-item-list">
+                    <img src="{{ item.product.photo.url }}" alt="{{ item.product.name }}" >
+                    <h3>{{ item.product.name}}</h3>
+
+                    <span class="items">Sany: {{ item.quantity }}<p>___</p> <p>{{ item.item_total }}</p> <p>TMT</p></span>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="total" id="total-price">Jemi: {{ total_price }}</div>
+        <a href="{% url 'cart_view' %}" class="btn">Giňişleýin</a>
+    </div>
+
+
+</header>
+
+
+<section class="home" id="home">
+    <div class="carousel">
+        <div class="carousel_item carousel_item--visible">
+            <img src="{% static 'images/slider-1.jpg' %}">
+        </div>
+    </div>
+</section>
+
+<section  class="categories" id="add">
+    <h1 class="heading"><span>Mahabatlar  </span></h1>
+    <div class="box-container">
+        {% for item in add %}
+            <div class="box">
+                <img src="{{ item.photo.url }}">
+                <h3>{{ item.name }}</h3>
+                <p>Düşündirilişi...</p>
+                <a href="{% url 'concurs' concurs_id=item.id %}" class="btn">Yzyny okamak...</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section  class="categories" id="concurs">
+    <h1 class="heading">Dowam edýän <span>Konkurslar  </span></h1>
+    <div class="box-container">
+        {% for item in concurs %}
+            <div class="box">
+                <img src="{{ item.photo.url }}">
+                <h3>{{ item.name }}</h3>
+                <p>Düşündirilişi...</p>
+                <a href="{% url 'concurs' concurs_id=item.id %}" class="btn">Yzyny okamak...</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="features" id="recomend">
+    <h1 class="heading">Hödürlenýän <span>önümler</span></h1>
+    <div class="box-container">
+        {% for item in recomend %}
+            <div class="box">
+                <img src="{{ item.photo.url}}">
+                <h3>{{ item.name }}</h3>
+                <p>{{item.price}} TMT</p>
+                <div class="btn infocart-btn" data-id="{{ item.id }}">Maglumat</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+
+<section class="features" id="ceil">
+    <h1 class="heading">Arzanlaşykdaky <span>önümler</span></h1>
+    <div class="box-container">
+        {% for item in ceilprod %}
+            <div class="box">
+                <img src="{{ item.photo.url}}">
+                <h3>{{ item.name }} </h3>
+                <p>{{item.price}} TMT</p>
+                <div class="btn infocart-btn" data-id="{{ item.id }}">Maglumat</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+
+<section  class="categories" id="categories">
+    <h1 class="heading">Önümleriň <span>bölümleri  </span></h1>
+    <div class="box-container">
+        {% for item in category %}
+            <div class="box">
+                <img src="{{ item.photo.url }}">
+                <h3>{{ item.category }}</h3>
+                <p>Düşündirilişi...</p>
+                <a href="{% url 'category' category_id=item.id %}" class="btn">Saýlamak</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+
+<section class="footer" id="about-us">
+    <h1 class="heading">Biz <span>barada</span></h1>
+    <div class="box-container">
+        <div class="box">
+            <h3>Online Shopping<i class="fa-solid fa-shop"></i></h3>
+            <p>©Online Shopping 2025</p>
+            <div class="share">
+                <a href="#" class="fab fa-facebook-f"></a>
+                <a href="#" class="fab fa-twitter"></a>
+                <a href="#" class="fab fa-instagram"></a>
+                <a href="#" class="fab fa-linkedin"></a>
+            </div>
+        </div>
+
+        <div class="box">
+            <h3>Habarlaşmak üçin</h3>
+            <a href="#" class="links"><i class="fas fa-phone"></i>+(993)-63-67-89-20</a>
+            <a href="#" class="links"><i class="fas fa-phone"></i>+(993-522)-2-33-33</a>
+            <a href="#" class="links"><i class="fas fa-envelope"></i>onlineshopping@gmail.com</a>
+            <a href="#" class="links"><i class="fas fa-map-marker-alt"></i>Mary</a>
+        </div>
+        <div class="box">
+            <h3>Saýlap bilersiňiz</h3>
+            <a href="#home" class="links"><i class="fas fa-arrow-right"></i>Esasy menýu</a>
+            <a href="#add" class="links"><i class="fas fa-arrow-right"></i>Mahabatlar</a>
+            <a href="#concurs" class="links"><i class="fas fa-arrow-right"></i>Konkurslar</a>
+            <a href="#recomend" class="links"><i class="fas fa-arrow-right"></i>Hödürler</a>
+            <a href="#ceil" class="links"><i class="fas fa-arrow-right"></i>Arzanlaşyk</a>
+            <a href="#categories" class="links"><i class="fas fa-arrow-right"></i>Bölümler</a>
+        </div>
+    </div>
+</section>
+
+<div id="notification-container"></div>
+
+<div class="overlay hidden"></div>
+
+<div class="popup"></div>
+
+<script src="{% static 'js/index.js' %}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <style>
+        /* Основные стили */
+        .product-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-top: 100px;
+            margin-bottom: 20px;
+        }
+
+        .product-card {
+            width: 100%;
+            max-width: 800px;S
+            height: auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transition: height 0.5s ease;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .product-body {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .product-body h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .product-body p {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #555;
+            margin-bottom: 30px;
+        }
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .product-card {
+                height: auto;
+                max-width: 100%;
+            }
+
+            .product-body h1 {
+                font-size: 24px;
+            }
+
+            .product-body p {
+                font-size: 14px;
+            }
+        }
+        /* Увеличение размера кнопок вкладок */
+        #v-pills-tab .nav-link {
+            font-size: 18px; /* Увеличиваем размер шрифта */
+            padding: 15px 25px; /* Увеличиваем отступы вокруг текста */
+            border-radius: 10px; /* Скругляем углы кнопок */
+            transition: all 0.3s ease; /* Плавный переход при наведении */
+        }
+
+        /* При наведении на кнопку увеличиваем размер и меняем цвет фона */
+        #v-pills-tab .nav-link:hover {
+            background-color: #007bff; /* Цвет фона при наведении */
+            color: white; /* Цвет текста при наведении */
+        }
+
+        /* Увеличиваем размер активной кнопки */
+        #v-pills-tab .nav-link.active {
+            background-color: #007bff; /* Цвет фона для активной кнопки */
+            color: white; /* Цвет текста для активной кнопки */
+        }
+
+    </style>
+</head>
+<body>
+<header class="header">
+    <a href="#" class="logo"><i class="fa-solid fa-shop"></i>Online Shopping</a>
+
+    <nav class="navbar">
+        <a href="/">Esasy menyu</a>
+        <div class="dropdown">
+            <a href="#categories" class="dropbtn">Bölümler <span class="arrow">></span></a>
+            <div class="dropdown-content">
+                {% for item in category %}
+                    <a href="{% url 'category' item.id %}">{{ item.category }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        <a href="#about-us">Biz barada</a>
+    </nav>
+
+    <div class="icons">
+        <div class="fas fa-search" id="search-btn"></div>
+        <div class="fas fa-shopping-cart" id="cart-btn"></div>
+    </div>
+
+
+    <form action="{% url 'search' %}" class="search-form">
+        <input type="search" id="search-box" name="search_text" placeholder="Gözleg">
+        <button type="submit" class="fas fa-search"></button>
+    </form>
+
+
+    <div class="shopping-cart">
+
+        <div class="cart-header">
+            <h2>Siziň Sebediňiz</h2>
+        </div>
+        <div class="cart-items-container">
+            {% for item in cart_items %}
+                <div class="box" id="cart-item-list">
+                    <img src="{{ item.product.photo.url }}" alt="{{ item.product.name }}" >
+                    <h3>{{ item.product.name}}</h3>
+
+                    <span class="items">Sany: {{ item.quantity }}<p>___</p> <p>{{ item.item_total }}</p> <p>TMT</p></span>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="total" id="total-price">Jemi: {{ total_price }}</div>
+        <a href="{% url 'cart_view' %}" class="btn">Giňişleýin</a>
+    </div>
+
+
+</header>
+
+<div class="product-container">
+    <div class="product-card">
+        <div class="product-header">
+            <div id="carouselExampleInterval" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item active" data-bs-interval="10000">
+                        <img src="{{product.photo.url}}" class="d-block w-100" alt="Önüm">
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Öňdäki</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Indiki</span>
+                </button>
+            </div>
+        </div>
+        <div class="d-flex align-items-start">
+            <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Esasy</button>
+                <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Habarlaşmak</button>
+            </div>
+            <div class="tab-content" id="v-pills-tabContent">
+                <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                    <div class="product-body">
+                        <h1 id="product-name">{{ product.name }}</h1>
+                        <p id="product-description">
+                            {{ product.context}}
+                        </p>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
+                    <div class="product-body">
+                        <h1 id="product-name">Habarlaşmak üçin</h1>
+                        <p id="product-description">
+                            {{product.numbers}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<section class="footer" id="about-us">
+    <h1 class="heading">Biz barada</h1>
+    <div class="box-container">
+        <div class="box">
+            <h3>Online Shopping<i class="fa-solid fa-shop"></i></h3>
+            <p>© Online Shopping 2024</p>
+            <div class="share">
+                <a href="#" class="fab fa-facebook-f"></a>
+                <a href="#" class="fab fa-twitter"></a>
+                <a href="#" class="fab fa-instagram"></a>
+                <a href="#" class="fab fa-linkedin"></a>
+            </div>
+        </div>
+        <div class="box">
+            <h3>Контакты</h3>
+            <a href="#" class="links"><i class="fas fa-phone"></i> +(993)-63-67-89-20</a>
+            <a href="#" class="links"><i class="fas fa-phone"></i> +(993-522)-2-33-33</a>
+            <a href="#" class="links"><i class="fas fa-envelope"></i> onlineshopping@gmail.com</a>
+            <a href="#" class="links"><i class="fas fa-map-marker-alt"></i> Mary</a>
+        </div>
+        <div class="box">
+            <h3>Newsletter</h3>
+            <p>Подпишитесь для получения обновлений</p>
+            <input type="email" placeholder="Введите ваш email" class="email">
+            <input type="submit" value="Подписаться" class="btn">
+        </div>
+    </div>
+</section>
+
+<script src="{% static 'bootstrap/js/bootstrap.bundle.min.js'%}"></script>
+<script src="{% static 'js/index.js'%}"></script>
+</body>
+</html>

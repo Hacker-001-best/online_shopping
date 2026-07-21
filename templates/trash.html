@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <link rel="stylesheet" href=" {% static 'css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/trash.css' %}">
+</head>
+<body>
+
+<header class="cart-header">
+    <a href="javascript:history.back()" class="back-button">
+        <i class="fas fa-arrow-left"></i> Yza
+    </a>
+    <h1><i class="fas fa-cart-shopping"></i> Sebet</h1>
+    <a href="/" class="home-button">
+        <i class="fas fa-home"></i> Esasy
+    </a>
+</header>
+<main class="cart-container" style="padding: 10px 10px;">
+    <div class="cart-items">
+        {% if not cart_items %}
+            <h1 style="text-align: center">Sebede hiç zat goşulmady!</h1>
+        {% else %}
+            {% for item in cart_items %}
+                <div class="cart-item">
+                    <img src="{{ item.product.photo.url }}" alt="{{ item.product.name }}" class="product-image">
+                    <div class="product-details">
+                        <h3>{{ item.product.name }}</h3>
+                        <p>Bahasy: {{ item.product.price }} TMT</p>
+                        <div class="quantity-controls">
+                            <h2>Sany:</h2>
+                            <button class="quantity-btn"  data-id="{{ item.product.id }}" data-action="minus" >-</button>
+                            <input type="number" class="inputstyle" data-id="{{ item.product.id }}"  value="{{ item.quantity }}">
+                            <button class="quantity-btn" data-id="{{item.product.id}}" data-action="plus">+</button>
+                        </div>
+
+                    </div>
+
+                    <div class="product-total">
+                        <p>Jemi: {{ item.item_total }} TMT</p>
+                        <a  class="remove-btn" data-id="{{ item.product.id }}" data-action="remove">
+                            <i class="fas fa-trash" data-i></i> Pozmak
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+    </div>
+
+    <div class="cart-summary">
+        <h2>Maglumat</h2>
+        <p>Ähli önümleriň sany: {{ total_items }}</p>
+        <p>Ähli önümleriň bahasy: {{ total_price }} TMT</p>
+        <a  class="clear-cart-btn">Sebedi Arassalamak</a>
+        <a href="{% url 'checkout' %}" class="clear-cart-btn">Tassyklamak</a>
+    </div>
+</main>
+<script src="{% static 'js/trash.js' %}"></script>
+</body>
+</html>
+
